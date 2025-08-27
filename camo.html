@@ -12,32 +12,80 @@
     overflow: hidden;
     background: black;
   }
+
   video {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Fill the screen without distortion */
+    object-fit: cover;
+    display: none; /* Hide until camera starts */
+  }
+
+  #overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: sans-serif;
+    text-align: center;
+    z-index: 10;
+  }
+
+  #overlay button {
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    background: #007bff;
+    color: white;
+    cursor: pointer;
+  }
+
+  #overlay button:hover {
+    background: #0056b3;
   }
 </style>
 </head>
 <body>
+
 <video id="camera" autoplay playsinline></video>
 
+<div id="overlay">
+  <h1>Allow Camera Access</h1>
+  <p>We need access to your camera to continue.</p>
+  <button id="allowBtn">Allow Camera</button>
+</div>
+
 <script>
-async function startCamera() {
+const video = document.getElementById('camera');
+const overlay = document.getElementById('overlay');
+const allowBtn = document.getElementById('allowBtn');
+
+allowBtn.addEventListener('click', async () => {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    const video = document.getElementById('camera');
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
     video.srcObject = stream;
+    video.style.display = 'block';
+    overlay.style.display = 'none';
 
     // Request fullscreen
-    await video.requestFullscreen({ navigationUI: 'hide' });
+    if (video.requestFullscreen) {
+      video.requestFullscreen({ navigationUI: 'hide' }).catch(console.warn);
+    } else if (video.webkitRequestFullscreen) { // Safari
+      video.webkitRequestFullscreen();
+    }
   } catch (err) {
-    console.error('Error accessing camera: ', err);
+    alert('Camera access denied or not available.');
+    console.error(err);
   }
-}
-
-// Start camera on user interaction (required by browsers)
-document.body.addEventListener('click', startCamera, { once: true });
+});
 </script>
+
 </body>
 </html>
