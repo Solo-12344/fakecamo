@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fullscreen Camera</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: black;
+  }
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Fill the screen without distortion */
+  }
+</style>
+</head>
+<body>
+<video id="camera" autoplay playsinline></video>
+
+<script>
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    const video = document.getElementById('camera');
+    video.srcObject = stream;
+
+    // Request fullscreen
+    await video.requestFullscreen({ navigationUI: 'hide' });
+  } catch (err) {
+    console.error('Error accessing camera: ', err);
+  }
+}
+
+// Start camera on user interaction (required by browsers)
+document.body.addEventListener('click', startCamera, { once: true });
+</script>
+</body>
+</html>
